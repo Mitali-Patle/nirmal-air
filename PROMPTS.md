@@ -46,6 +46,7 @@ How NirmalAir was built with AI, and how its own prompts changed after live test
 | Asked for Hindi, `gpt-oss-120b` sometimes answered in English | `plan-v5` / `ask-v2`: the rule names Devanagari, and **code now checks** it: a Hindi answer with no Devanagari goes back for repair, then to the next model |
 | An all-day step (keep the inhaler handy) was labelled Morning and hid under "Earlier today" | `plan-v6`: the request names the current part of the day (`now_slot`); steps that hold all day take it |
 | An independent review saw the plan skip a carpool swap, say "at 2 pm" for "2 pm to 5 pm", and tell a home with no purifier "do not use an air purifier" | `plan-v7`: **code now checks** that every commute's chosen swap is offered and that English steps quote the cleanest time whole (with "tomorrow" when it is); the prompt says to suggest a purifier from its fact, to combine errands into one outing, and covers pregnancy |
+| A correct plan said "share the car with two others" where the fact said "2 others", and the guard turned it away, sending the plan to the slower backups | The number guard now checks a plain number word ("two", "तीन") by its value, as it checks digits; ratio words ("twice", "half") still need the same word in the facts |
 
 The pattern: each time the AI made a judgement call wrong, the judgement moved into tested
 code, and the AI was left to explain it.

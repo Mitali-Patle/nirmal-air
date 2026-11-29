@@ -51,3 +51,14 @@ def test_plain_number_words_need_a_source() -> None:
     # Everyday words that are not amounts here are not flagged.
     assert guard.problems("Keep one window shut; खिड़की बंद रहने दो.") == []
     assert guard.problems("Open the window often.") == []
+
+
+def test_a_plain_number_word_passes_when_the_facts_hold_its_value() -> None:
+    guard = FactGuard(["A car shared by 3 people (Imran and 2 others).", "दस मिनट: 10 minutes."])
+    assert guard.problems("Share the car with two others.") == []
+    assert guard.problems("Walk for दस मिनट, ten in all.") == []
+    assert guard.problems("Five people can share it.") == [
+        "number words not in the facts: ['five']"
+    ]
+    # A ratio word has no single value, so it still needs the word itself in the facts.
+    assert guard.problems("Twice the air.") == ["number words not in the facts: ['twice']"]
