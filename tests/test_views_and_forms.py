@@ -18,9 +18,9 @@ from app.web.cookie import pack
 from app.web.household_form import (
     FormError,
     described_by,
-    form_from_household,
     parse_household,
 )
+from app.web.household_prefill import form_from_household
 from app.web.session import ThemeChoice, load_household, theme_choice
 from app.web.share import share_text
 from app.web.templating import templates

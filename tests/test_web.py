@@ -21,7 +21,7 @@ from app.config import Settings
 from app.domain.readings import IST
 from app.main import create_app
 from app.services.samples import SAMPLES
-from app.web.household_form import form_from_household
+from app.web.household_prefill import form_from_household
 from app.web.limits import Budget, ClientLimits
 from app.web.security import MAX_BODY_BYTES
 from app.web.session import saved_haze

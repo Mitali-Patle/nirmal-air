@@ -19,10 +19,9 @@ from app.web.household_form import (
     SECTIONS,
     FormError,
     described_by,
-    form_from_household,
-    hidden_rows_in_use,
     parse_household,
 )
+from app.web.household_prefill import form_from_household, hidden_rows_in_use
 from app.web.place_choice import near_me, place_finder, place_from_form, read_point
 from app.web.session import load_household, save_household
 from app.web.templating import templates

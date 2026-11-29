@@ -35,12 +35,19 @@ async def place_from_form(request: Request, form: dict[str, str]) -> PlaceChoice
     """
     if form.get("geo_lat") and form.get("geo_lon"):
         return near_me(form["geo_lat"], form["geo_lon"])
-    # No suggestion picked yet means the best match: typing "Lucknow" and saving just works.
-    query, index = form.get("place_query", "").strip()[:60], form.get("place_index") or "0"
-    if not query and form.get("place_keep") == "1":
+    query = form.get("place_query", "").strip()[:60]
+    if query:
+        # No suggestion picked yet means the best match: typing "Lucknow" just works.
+        return await _searched_place(request, query, form.get("place_index") or "0")
+    if form.get("place_keep") == "1":
         saved = load_household(request)  # the place saved in the session, never the form's
         return saved[0] if saved else None
-    if not query or not (index.isascii() and index.isdigit()):
+    return None
+
+
+async def _searched_place(request: Request, query: str, index: str) -> PlaceChoice | None:
+    """The search result at `index` for `query`, found again on the server."""
+    if not (index.isascii() and index.isdigit()):
         return None
     try:
         results = await place_finder(request).search(query)
