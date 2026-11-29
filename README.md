@@ -20,6 +20,7 @@ rather than by the AI.
 
 | Read more | |
 |---|---|
+| The story: why it is built this way, and what live testing changed | [Blog post on DEV](https://dev.to/mitalipatle/nirmalair-turning-todays-smog-reading-into-a-plan-for-every-person-at-home-4c32) |
 | How it is built, and why it is fast | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | What it holds, where data goes, every security control | [SECURITY.md](SECURITY.md) |
 | Setup, checks and conventions for changes | [CONTRIBUTING.md](CONTRIBUTING.md) |
