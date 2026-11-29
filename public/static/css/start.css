@@ -42,10 +42,12 @@
 
 /* Samples: rows between hairlines, each a button that opens that household's day. */
 .sample-list { list-style: none; padding: 0; border-top: 1px solid var(--line); }
-.sample-list li { border-bottom: 1px solid var(--line); }
+/* Each row's highlight is a rounded card that reaches a little past the text on both sides,
+   so the text stays in line with the heading and never sits on the highlight's edge. */
+.sample-list li { border-bottom: 1px solid var(--line); padding-block: var(--space-1); }
 .sample {
-  width: 100%; text-align: left; display: grid; grid-template-columns: 1fr auto; column-gap: var(--space-4); align-items: center;
-  background: transparent; color: var(--ink); border: 0; border-radius: 0; padding: var(--space-4) var(--space-2) var(--space-4) 0; font-weight: 400;
+  width: calc(100% + 2 * var(--space-3)); margin-inline: calc(-1 * var(--space-3)); text-align: left; display: grid; grid-template-columns: 1fr auto; column-gap: var(--space-4); align-items: center;
+  background: transparent; color: var(--ink); border: 0; border-radius: var(--radius-control); padding: var(--space-3); font-weight: 400;
 }
 .sample:hover { background: color-mix(in srgb, var(--panel) 70%, transparent); }
 /* A whole row only dips slightly when pressed. */
@@ -58,7 +60,7 @@
 .chev { grid-column: 2; grid-row: 1 / span 3; width: 18px; height: 18px; color: var(--muted); transition: transform 200ms var(--ease-out), color 200ms var(--ease-out); }
 .chev path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 @media (min-width: 1100px) {
-  .sample { padding-block: var(--space-5); }
+  .sample { padding-block: calc(var(--space-5) - var(--space-1)); }
 }
 
 .errors { border: 1px solid var(--warn); background: var(--warn-tint); border-radius: var(--radius-control); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-5); }

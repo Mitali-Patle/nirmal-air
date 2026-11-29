@@ -41,7 +41,8 @@ def sky_for(place: PlaceChoice, now: datetime, haze: int, theme: ThemeChoice) ->
         The sky to paint.
     """
     phase = phase_at(now.astimezone(IST), sun_times(place.lat, place.lon, now.astimezone(IST)))
-    if theme is ThemeChoice.DARK:
+    # A choice that matches the sky already showing keeps it: dark at dusk stays dusk.
+    if theme is ThemeChoice.DARK and phase not in DARK_PHASES:
         phase = Phase.NIGHT
     elif theme is ThemeChoice.LIGHT and phase in DARK_PHASES:
         phase = Phase.MORNING

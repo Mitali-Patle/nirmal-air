@@ -189,13 +189,20 @@ def test_a_refused_location_says_what_to_do(new_page: NewPage) -> None:
 def test_colours_change_without_reloading_the_page(new_page: NewPage) -> None:
     page = new_page()
     open_today(page)
-    page.evaluate("window.notReloaded = true")
+    page.evaluate("window.notReloaded = true; document.getElementById('sky').dataset.kept = '1'")
+    # The clock is at dusk, already a dark sky: choosing dark keeps the band as it is.
     page.get_by_role("button", name="Dark", exact=True).click()
-    expect(page.locator("html")).to_have_attribute("data-phase", "night")
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
     expect(page.get_by_role("button", name="Dark", exact=True)).to_have_attribute(
         "aria-pressed", "true"
     )
     expect(page.locator("#sky-note")).to_contain_text("You chose dark colours")
+    expect(page.locator("html")).to_have_attribute("data-phase", "dusk")
+    expect(page.locator("#sky")).to_have_attribute("data-kept", "1")
+    # Light is a different sky, so the band is drawn again.
+    page.get_by_role("button", name="Light", exact=True).click()
+    expect(page.locator("html")).to_have_attribute("data-phase", "morning")
+    expect(page.locator("#sky")).not_to_have_attribute("data-kept", "1")
     assert page.evaluate("window.notReloaded") is True
 
 
@@ -209,7 +216,8 @@ def test_on_a_phone_one_button_moves_through_the_colours(new_page: NewPage) -> N
     expect(page.locator("html")).to_have_attribute("data-theme", "light")
     expect(page.locator("button.cycle")).to_contain_text("Change to Dark")
     page.locator("button.cycle").click()
-    expect(page.locator("html")).to_have_attribute("data-phase", "night")
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+    expect(page.locator("html")).to_have_attribute("data-phase", "dusk")
     assert page.evaluate("window.notReloaded") is True
 
 

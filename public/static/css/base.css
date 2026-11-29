@@ -12,6 +12,9 @@ html {
   accent-color: var(--accent);
   caret-color: var(--accent);
   scrollbar-color: var(--line) transparent;
+  /* Room for the scrollbar is kept even when the page is short, so opening the form does not
+     shift the page sideways. */
+  scrollbar-gutter: stable;
 }
 body { min-height: 100vh; display: flex; flex-direction: column; }
 main { flex: 1; }

@@ -49,6 +49,7 @@ rather than by the AI.
 | **Delhi family** (ITO, New Delhi) | A child's outdoor play and a grandmother's walk with asthma moved indoors on Poor or worse air. A car commute with a metro option. Purifier and incense. |
 | **Bengaluru cyclist** (Koramangala) | A single adult whose cycle commute has no CO₂ to swap; on cleaner days the routines stay as they are |
 | **Mumbai commuter** (Andheri East) | A father with a heart condition: offered the carpool, not the bus, because the bus adds polluted air on the way. A daughter's school run. |
+| **Family near you** (shown on the live site) | The Delhi family's day at your rough location, from Vercel's city-level estimate of your network. Nothing is looked up or stored until you pick it. |
 
 Readings are live, so the plan changes with the day's air and the time of day.
 
@@ -176,7 +177,7 @@ time is tomorrow"), and the attempt is listed on the page.
 | **Code quality** | Typed Python (mypy strict), small modules (every app file under 300 lines), pure domain code that imports nothing else from the app, docstrings with doctests, ruff with a wide rule set, Biome for the JavaScript and CSS, no suppressed warnings in the app, pre-commit and CI on every push |
 | **Security** | Strict Content Security Policy with no inline code, HSTS, CSRF tokens on every POST, a signed HttpOnly SameSite cookie, rate limits on every route (tighter for AI), 16 KB request cap, validated inputs, user text sent to the model as data, keys only in environment variables; gitleaks, pip-audit and CodeQL in CI. Data inventory, controls and accepted risks: [SECURITY.md](SECURITY.md) |
 | **Efficiency** | Air and forecast fetched side by side; nearest station first; caches for readings, forecasts, places and identical AI requests; a failing source is not asked again for two minutes; no front-end framework (htmx plus four small scripts); self-hosted fonts. Details: [ARCHITECTURE.md](docs/ARCHITECTURE.md#efficiency) |
-| **Testing** | 367 tests with 100% branch coverage (gate 95%), 38 browser tests, and every outside service mocked with recorded replies |
+| **Testing** | 376 tests with 100% branch coverage (gate 95%), 38 browser tests, and every outside service mocked with recorded replies |
 | **Accessibility** | axe checks for WCAG 2.2 AA on every page in light and dark, keyboard-only and 320 px tests, a skip link, visible focus, form errors that take focus and link to their fields (marked `aria-invalid`), reduced motion respected, text contrast tested in every sky colour at every haze level |
 
 ## Assumptions
@@ -242,7 +243,7 @@ labelled standard advice.
 
 ```bash
 uv run pre-commit run --all-files              # ruff, mypy, Biome (JS, CSS), gitleaks
-uv run pytest -W error --cov=app               # 367 tests, 95% branch-coverage gate (100% now)
+uv run pytest -W error --cov=app               # 376 tests, 95% branch-coverage gate (100% now)
 uv run pytest -W error -m e2e                  # 38 browser tests: axe (WCAG 2.2 AA), widths, keyboard
 ```
 

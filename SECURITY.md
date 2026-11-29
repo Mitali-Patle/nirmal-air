@@ -16,6 +16,7 @@ request, what you expected and what happened.
 | The household: first names, age group, sensitivities (lung, heart, pregnancy), routines, commutes and home | The visitor's own browser, in one signed cookie (`app/web/session.py`) | 30 days, or until "Forget this household" |
 | The chosen place (its name and coordinates) | The same cookie | The same |
 | "This week" log, colour choice, CSRF token | The same cookie | The same |
+| Rough location (city level) for the "Family near you" sample | Read from Vercel's `x-vercel-ip-latitude` and `x-vercel-ip-longitude` headers on each start-page request and named from the station list (`app/web/place_choice.py`) | Not kept or sent anywhere unless the visitor picks that sample; then it is the chosen place, like any other |
 | Air readings, forecasts, place searches, AI answers | Server memory caches, per instance, keyed by place or by the whole request | 15 minutes to a day (`docs/ARCHITECTURE.md#efficiency`) |
 
 Nothing is written to disk or a database, and the app logs nothing about visitors.

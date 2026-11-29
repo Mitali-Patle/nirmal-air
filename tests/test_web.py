@@ -88,6 +88,31 @@ def test_posts_without_the_csrf_token_are_refused() -> None:
     )
 
 
+NETWORK = {"x-vercel-ip-latitude": "19.0900", "x-vercel-ip-longitude": "78.3400"}
+
+
+def test_a_sample_near_the_visitor_comes_from_their_network() -> None:
+    client = make_client()
+    assert "Family near you" not in client.get("/").text  # off Vercel: no location headers
+    page = client.get("/", headers=NETWORK).text
+    assert page.count('name="sample"') == 4
+    assert "Family near you" in page and "roughly, from your network" in page
+    form = {"csrf": token(client), "sample": "near-you"}
+    response = client.post("/sample", data=form, headers=NETWORK, follow_redirects=False)
+    assert (response.status_code, response.headers["location"]) == (303, "/today")
+    assert re.search(r"Continue to today in Near \w", client.get("/").text)
+
+
+def test_the_near_you_sample_needs_a_location_in_india() -> None:
+    client = make_client()
+    abroad = {"x-vercel-ip-latitude": "51.5", "x-vercel-ip-longitude": "-0.12"}
+    assert "Family near you" not in client.get("/", headers=abroad).text
+    form = {"csrf": token(client), "sample": "near-you"}
+    response = client.post("/sample", data=form, headers=abroad, follow_redirects=False)
+    assert (response.status_code, response.headers["location"]) == (303, "/")
+    assert "Continue to today" not in client.get("/").text
+
+
 def test_a_sample_loads_and_unknown_samples_are_404() -> None:
     client = make_client()
     response = load_sample(client)
@@ -334,7 +359,24 @@ def test_the_theme_choice_is_remembered(live: respx.MockRouter) -> None:
     page = client.get("/today").text
     assert 'data-theme="light"' in page and 'data-phase="morning"' in page
     client.post("/theme", data={"csrf": token(client), "theme": "dark"})
-    assert 'data-phase="night"' in client.get("/today").text
+    # The test clock is at dusk, already a dark sky, so dark keeps it.
+    assert 'data-phase="dusk"' in client.get("/today").text
+
+
+def test_a_colour_that_matches_the_sky_leaves_the_band_alone(live: respx.MockRouter) -> None:
+    client = make_client()
+    load_sample(client)
+
+    def choose(theme: str) -> httpx2.Response:
+        data = {"csrf": token(client, "/today"), "theme": theme}
+        return client.post("/theme", data=data, headers={"HX-Request": "true"})
+
+    dark = choose("dark")  # following a dusk sky, so dark changes nothing on screen
+    assert dark.headers["HX-Reswap"] == "none" and 'id="sky-note"' in dark.text
+    light = choose("light")
+    assert "HX-Reswap" not in light.headers
+    assert json.loads(light.headers["HX-Trigger"])["theme-change"]["phase"] == "morning"
+    assert "HX-Reswap" not in choose("auto").headers
 
 
 def test_ticking_a_step_updates_this_week(live: respx.MockRouter) -> None:
@@ -522,7 +564,7 @@ def test_colours_change_in_place_with_htmx(live: respx.MockRouter) -> None:
         and 'class="cycle" name="theme" value="auto"' in response.text
     )
     change = json.loads(response.headers["HX-Trigger"])["theme-change"]
-    assert change == {"phase": "night", "haze": change["haze"], "theme": "dark"}
+    assert change == {"phase": "dusk", "haze": change["haze"], "theme": "dark"}  # dusk stays
     assert 'aria-pressed="true"' in client.get("/today").text.split('value="dark"')[1][:60]
 
 

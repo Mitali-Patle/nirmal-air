@@ -9,6 +9,9 @@ from app.air.weather import WEATHER_URL, Weather, fetch_weather
 from app.domain.readings import IST
 from app.domain.scene import MAX_STARS, Body, scene, sun_position
 from app.domain.sky import Phase, SunTimes
+from app.services.today import PlaceChoice
+from app.web.session import ThemeChoice
+from app.web.sky_view import sky_for
 
 RISE = datetime(2026, 11, 25, 7, tzinfo=IST)
 SET = datetime(2026, 11, 25, 17, tzinfo=IST)
@@ -68,3 +71,21 @@ async def test_weather_is_fetched_and_failures_raise(client: httpx.AsyncClient) 
     respx.get(WEATHER_URL).respond(200, json={"current": {}})
     with pytest.raises(WeatherUnavailableError):
         await fetch_weather(client, 28.6, 77.2)
+
+
+@pytest.mark.parametrize(
+    ("hour", "theme", "phase"),
+    [
+        (10, ThemeChoice.DARK, Phase.NIGHT),
+        (18, ThemeChoice.DARK, Phase.DUSK),  # already dark: kept, so the page does not change
+        (23, ThemeChoice.DARK, Phase.NIGHT),
+        (23, ThemeChoice.LIGHT, Phase.MORNING),
+        (10, ThemeChoice.LIGHT, Phase.MORNING),
+        (10, ThemeChoice.AUTO, Phase.MORNING),
+    ],
+)
+def test_a_chosen_theme_keeps_the_sky_when_it_already_matches(
+    hour: int, theme: ThemeChoice, phase: Phase
+) -> None:
+    delhi = PlaceChoice("ITO, New Delhi", 28.6289, 77.2412)
+    assert sky_for(delhi, datetime(2026, 11, 25, hour, 30, tzinfo=IST), 0, theme).phase is phase

@@ -31,20 +31,24 @@
 
   <section class="samples" aria-labelledby="samples-h">
     <h2 id="samples-h">Try a sample household</h2>
-    <ul class="sample-list">
-      {% for key, sample in samples.items() %}
+    {% macro sample_row(key, title, place, summary) -%}
       <li>
         <form method="post" action="/sample">
           <input type="hidden" name="csrf" value="{{ csrf_token }}">
           <input type="hidden" name="sample" value="{{ key }}">
           <button type="submit" class="sample">
-            <span class="sample-title">{{ sample.title }}</span>
-            <span class="sample-place">{{ sample.place.label }}</span>
-            <span class="sample-text">{{ sample.summary }}</span>
+            <span class="sample-title">{{ title }}</span>
+            <span class="sample-place">{{ place }}</span>
+            <span class="sample-text">{{ summary }}</span>
             <svg class="chev" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M7 4l5 5-5 5"/></svg>
           </button>
         </form>
       </li>
+    {%- endmacro %}
+    <ul class="sample-list">
+      {% if nearby %}{{ sample_row(near_you.key, near_you.title, nearby.label ~ " · roughly, from your network", near_you.summary) }}{% endif %}
+      {% for key, sample in samples.items() %}
+      {{ sample_row(key, sample.title, sample.place.label, sample.summary) }}
       {% endfor %}
     </ul>
   </section>

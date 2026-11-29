@@ -132,9 +132,10 @@ async def set_theme(
     """Remember the visitor's colours, and repaint the page without reloading it.
 
     With htmx the reply is the new sky band, its note and the colour form, and an HX-Trigger
-    event carries the phase, haze and theme for theme.js to set on the page. Only the cached
-    weather is needed: the haze level is the one the Today page was shown with (kept in the
-    session), so no air data is fetched again.
+    event carries the phase, haze and theme for theme.js to set on the page. When the choice
+    shows the same sky as before (dark while the sky is already dark), the band is left alone.
+    Only the cached weather is needed: the haze level is the one the Today page was shown with
+    (kept in the session), so no air data is fetched again.
     Without JavaScript the form posts normally and Today reloads in the same language.
 
     Args:
@@ -146,6 +147,7 @@ async def set_theme(
     Returns:
         The sky fragment, or a redirect back to Today.
     """
+    before = theme_choice(request)
     save_theme(request, theme)
     back = RedirectResponse(
         "/today?lang=hi" if lang == "hi" else "/today", status.HTTP_303_SEE_OTHER
@@ -160,6 +162,10 @@ async def set_theme(
     response = templates.TemplateResponse(request, "partials/theme.html", context)
     change = {"phase": sky.phase.value, "haze": sky.haze, "theme": sky.theme.value}
     response.headers["HX-Trigger"] = json.dumps({"theme-change": change})
+    if sky_for(place, now, sky.haze, before).phase is sky.phase:
+        # The sky already showing is the one chosen (dark at night, say): keep the band as it
+        # is, so it is not drawn again; only the note and the switch change.
+        response.headers["HX-Reswap"] = "none"
     return response
 
 

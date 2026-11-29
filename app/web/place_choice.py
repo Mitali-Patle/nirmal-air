@@ -18,6 +18,8 @@ from app.web.session import load_household
 # India's bounding box, so a location outside it is refused before any lookup.
 LAT_RANGE = (6.0, 37.5)
 LON_RANGE = (68.0, 97.5)
+# Vercel's edge adds the visitor's rough, city-level location from their IP address.
+NETWORK_HEADERS = ("x-vercel-ip-latitude", "x-vercel-ip-longitude")
 
 
 async def place_from_form(request: Request, form: dict[str, str]) -> PlaceChoice | None:
@@ -71,12 +73,31 @@ def place_finder(request: Request) -> PlaceFinder:
     return get_services(request).places
 
 
-def near_me(lat_text: str, lon_text: str) -> PlaceChoice | None:
+def near_network(request: Request) -> PlaceChoice | None:
+    """The visitor's rough location from their network, for the "near you" sample.
+
+    Nothing is looked up or stored: the point comes from Vercel's headers, and its label from
+    the station list.
+
+    Args:
+        request: The incoming request.
+
+    Returns:
+        The place, or None off Vercel, or when the point is unreadable or outside India.
+    """
+    lat_text, lon_text = (request.headers.get(name, "") for name in NETWORK_HEADERS)
+    return near_me(lat_text, lon_text, prefix="Near") if lat_text and lon_text else None
+
+
+def near_me(
+    lat_text: str, lon_text: str, prefix: str = "Your location, near"
+) -> PlaceChoice | None:
     """The browser's location as a place named after its nearest station's city.
 
     Args:
         lat_text: Latitude as sent by the browser.
         lon_text: Longitude as sent by the browser.
+        prefix: The words before the city in the place's label.
 
     Returns:
         The place, or None when the point is unreadable or outside India.
@@ -88,7 +109,7 @@ def near_me(lat_text: str, lon_text: str) -> PlaceChoice | None:
     if not (LAT_RANGE[0] <= lat <= LAT_RANGE[1] and LON_RANGE[0] <= lon <= LON_RANGE[1]):
         return None
     city = nearest_stations(lat, lon, limit=1)[0].station.city
-    return PlaceChoice(f"Your location, near {city}", lat, lon)
+    return PlaceChoice(f"{prefix} {city}", lat, lon)
 
 
 def read_point(lat_text: str, lon_text: str) -> tuple[float, float] | None:

@@ -113,3 +113,20 @@ SAMPLES = MappingProxyType(
         ),
     }
 )
+
+# One more sample is offered where the visitor is, from their network's rough location: the
+# Delhi family's day there. Not every city has a metro, so its commute does not suggest one.
+NEAR_YOU = "near-you"
+NEAR_YOU_TITLE = "Family near you"
+NEAR_YOU_SUMMARY = (
+    "The Delhi family's day where you are: a 6-year-old who plays outside, a grandmother "
+    "with asthma, a car commute."
+)
+_FAMILY = SAMPLES["delhi-family"].household
+NEAR_YOU_HOUSEHOLD = _FAMILY.model_copy(
+    update={
+        "commutes": tuple(
+            trip.model_copy(update={"metro_possible": False}) for trip in _FAMILY.commutes
+        )
+    }
+)

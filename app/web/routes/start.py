@@ -9,7 +9,13 @@ from app.advice.facts import distance_label
 from app.air.errors import PlaceSearchError
 from app.air.places import MAX_RESULTS
 from app.air.stations import nearest_stations
-from app.services.samples import SAMPLES
+from app.services.samples import (
+    NEAR_YOU,
+    NEAR_YOU_HOUSEHOLD,
+    NEAR_YOU_SUMMARY,
+    NEAR_YOU_TITLE,
+    SAMPLES,
+)
 from app.web.csrf import CsrfChecked
 from app.web.deps import PageLimited
 from app.web.household_form import (
@@ -22,7 +28,13 @@ from app.web.household_form import (
     parse_household,
 )
 from app.web.household_prefill import form_from_household, hidden_rows_in_use
-from app.web.place_choice import near_me, place_finder, place_from_form, read_point
+from app.web.place_choice import (
+    near_me,
+    near_network,
+    place_finder,
+    place_from_form,
+    read_point,
+)
 from app.web.session import load_household, save_household
 from app.web.templating import templates
 
@@ -79,6 +91,13 @@ def use_sample(request: Request, sample: Annotated[str, Form(max_length=40)]) ->
     Raises:
         HTTPException: 404 for an unknown sample.
     """
+    if sample == NEAR_YOU:
+        # The place is found again from this request's network, never taken from the form.
+        nearby = near_network(request)
+        if nearby is None:
+            return RedirectResponse("/", status.HTTP_303_SEE_OTHER)
+        save_household(request, nearby, NEAR_YOU_HOUSEHOLD, NEAR_YOU_TITLE)
+        return RedirectResponse("/today", status.HTTP_303_SEE_OTHER)
     chosen = SAMPLES.get(sample)
     if chosen is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such sample household.")
@@ -171,6 +190,8 @@ def _start_page(
     context = {
         "open_form": bool(errors) or open_form,
         "samples": SAMPLES,
+        "nearby": near_network(request),
+        "near_you": {"key": NEAR_YOU, "title": NEAR_YOU_TITLE, "summary": NEAR_YOU_SUMMARY},
         "saved": load_household(request),
         "errors": errors,
         "error_ids": described_by(errors),
