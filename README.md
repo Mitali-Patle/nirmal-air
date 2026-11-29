@@ -29,7 +29,8 @@ rather than by the AI.
 
 ## Try it in two minutes
 
-1. Open the [live app](https://nirmal-air.vercel.app) and pick **Delhi family**.
+1. Open the [live app](https://nirmal-air.vercel.app) and pick **Delhi family** (or **Family near
+   you**, the same household at your rough location).
 2. Read the plan: the next step is set large, each step names who it is for and shows its
    figure on the right. Open **The numbers behind this** on any step to see its sources.
 3. Open **How this was generated** to see the model, the prompt version, the facts sent and
@@ -65,7 +66,7 @@ to their location and lifestyle, and explain the direct impact of each choice.
 | Low-emission daily routines | A plan step for each person's routine, timed against the next 24 hours' cleanest and worst hours; errands done in one outing, in the cleanest time |
 | Indoor air-quality steps | The windows rule, purifier and indoor-source steps (incense, coils, smoking, solid fuel), indoor PM2.5 estimates, and an honest answer on houseplants (they do not measurably clean a room's air) |
 | Sustainable alternatives | Commute swaps (bus, metro, cycle, walk, carpool) with CO₂ saved per week and the change in polluted air breathed on the way |
-| Location | Any place in India, by name or by "Use my location"; the page's colour follows that place's sky |
+| Location | Any place in India, by name or by "Use my location", and a "Family near you" sample at the visitor's rough location; the page's colour follows that place's sky |
 | Lifestyle | Up to eight people with age group and sensitivities (asthma or lung, heart, pregnancy), routines, commutes and the home; "Change place or household" reopens the saved household for editing |
 | Direct impact of each choice | A figure on every step, the facts behind it one tap away, and a "This week" log that adds up what the household actually did |
 | Families and communities | "Share today's air" copies a short summary (AQI, measured time and station, cleanest and worst hours) for a family, building, school or society group |
@@ -140,7 +141,8 @@ time is tomorrow"), and the attempt is listed on the page.
 
 ## How the solution works
 
-1. **Pick a household.** Choose one of three samples, or describe your own. Then search for a
+1. **Pick a household.** Choose a sample (on the live site, one is placed near you), or
+   describe your own. Then search for a
    place (older names such as Bangalore or Gurgaon work) or use your location. Nothing is
    stored on a server: the household lives in a signed, HttpOnly cookie, which "Forget this
    household" clears.
@@ -168,7 +170,8 @@ time is tomorrow"), and the attempt is listed on the page.
    by the measured AQI band. A sky band at the top draws the sun on its real path (or the moon
    and stars at night, fewer through smog), clouds from the real cloud cover, and rain when it
    rains. It is decoration only, never carries text, and stops moving for reduced motion. A
-   switch in the top bar pins dark or light colours without reloading the page.
+   switch in the top bar pins dark or light colours without reloading the page; choosing the
+   colours the sky already shows (dark at night, say) leaves the sky as it is.
 
 ## Built for the evaluation criteria
 
